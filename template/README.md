@@ -1,4 +1,4 @@
-# Template reduzido — Avaliação prática MongoDB DSM (3 horas)
+# Template reduzido — Avaliação prática MongoDB DSM
 
 Projeto-base Node.js + TypeScript + Express + Mongoose + MongoDB, organizado em MVC. A infraestrutura, conexão, rotas e seed estão preparados; os pontos avaliativos estão marcados com TODO.
 
