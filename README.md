@@ -20,3 +20,9 @@ Modelagem documental; embedding e referencing; CRUD; filtros e operadores MongoD
 
 ## Entrega
 Faça commits frequentes e envie o link do repositório conforme as orientações do docente. Não publique gabaritos ou materiais reservados ao professor.
+
+## Projeto-base dos estudantes
+
+Acesse a pasta [`template/`](./template/) para obter o projeto Node.js + TypeScript + Express + Mongoose, documentação, seed e arquivos com os TODOs da avaliação.
+
+Instruções de execução: [`template/README.md`](./template/README.md).
