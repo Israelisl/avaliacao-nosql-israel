@@ -13,6 +13,6 @@ export const env = {
 if (!Number.isInteger(env.PORT) || env.PORT < 1 || env.PORT > 65535) {
   throw new Error('PORT deve ser um número inteiro entre 1 e 65535.');
 }
-if (!env.MONGODB_URI) {
+if (env.NODE_ENV !== 'test' && !env.MONGODB_URI) {
   throw new Error('Configure MONGODB_URI no arquivo .env.');
 }
