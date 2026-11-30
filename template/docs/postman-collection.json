@@ -1,0 +1,232 @@
+{
+  "info": {
+    "name": "Avaliação NoSQL DSM — API Produtos & Estoque",
+    "description": "Coleção completa para testar CRUD, filtros seguros, operadores MongoDB, paginação, segurança contra NoSQL Injection e Aggregation Framework.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "categoryId", "value": "SUBSTITUA_POR_UM_CATEGORY_ID_REAL" },
+    { "key": "productId", "value": "SUBSTITUA_POR_UM_PRODUCT_ID_REAL" }
+  ],
+  "item": [
+    {
+      "name": "1. Saúde da API",
+      "item": [
+        {
+          "name": "GET Metadata Raiz",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/"
+          }
+        },
+        {
+          "name": "GET Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. CRUD de Produtos",
+      "item": [
+        {
+          "name": "POST Criar Produto Válido",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Monitor Ultrawide 29\",\n  \"descricao\": \"Monitor IPS Full HD Ultrawide\",\n  \"preco\": 1299.9,\n  \"estoque\": 10,\n  \"ativo\": true,\n  \"categoriaId\": \"{{categoryId}}\",\n  \"tags\": [\"monitor\", \"ultrawide\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/products"
+          }
+        },
+        {
+          "name": "POST Criar Produto Sem Descrição (Teste $exists)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Cabo HDMI 2.1\",\n  \"preco\": 49.9,\n  \"estoque\": 30,\n  \"ativo\": true,\n  \"categoriaId\": \"{{categoryId}}\",\n  \"tags\": [\"cabo\", \"hdmi\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/products"
+          }
+        },
+        {
+          "name": "POST Recusar Preço Negativo (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Produto Inválido\",\n  \"preco\": -10,\n  \"estoque\": 5,\n  \"categoriaId\": \"{{categoryId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/products"
+          }
+        },
+        {
+          "name": "POST Recusar Estoque Negativo (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Produto Inválido\",\n  \"preco\": 100,\n  \"estoque\": -3,\n  \"categoriaId\": \"{{categoryId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/products"
+          }
+        },
+        {
+          "name": "GET Produto por ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products/{{productId}}"
+          }
+        },
+        {
+          "name": "GET Produto por ID Inválido (400)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products/id-invalido"
+          }
+        },
+        {
+          "name": "PATCH Atualizar Produto ($set + $inc)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preco\": 1199.9,\n  \"estoqueDelta\": -2,\n  \"descricao\": \"Monitor IPS Full HD Ultrawide atualizado\"\n}"
+            },
+            "url": "{{baseUrl}}/api/products/{{productId}}"
+          }
+        },
+        {
+          "name": "PATCH Bloquear Estoque Resultante Negativo (400)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estoqueDelta\": -999\n}"
+            },
+            "url": "{{baseUrl}}/api/products/{{productId}}"
+          }
+        },
+        {
+          "name": "DELETE Soft Delete Produto (ativo=false)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/products/{{productId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Filtros, Operadores e Paginação",
+      "item": [
+        {
+          "name": "GET Paginação (page=1, limit=5)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products?page=1&limit=5"
+          }
+        },
+        {
+          "name": "GET Paginação Acima do Máximo (limit=100 -> 50)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products?page=1&limit=100"
+          }
+        },
+        {
+          "name": "GET Igualdade (ativo=true)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products?ativo=true"
+          }
+        },
+        {
+          "name": "GET Intervalo de Preço (precoMin=100&precoMax=500)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products?precoMin=100&precoMax=500"
+          }
+        },
+        {
+          "name": "GET Comparação Estoque Máximo (estoqueMax=10)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products?estoqueMax=10"
+          }
+        },
+        {
+          "name": "GET Busca Regex Segura (termo=notebook)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products?termo=notebook"
+          }
+        },
+        {
+          "name": "GET Busca Regex Escapada (termo=.*)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products?termo=.*"
+          }
+        },
+        {
+          "name": "GET Operador Lógico $and (modo=e)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products?ativo=true&precoMax=100&modo=e"
+          }
+        },
+        {
+          "name": "GET Operador Lógico $or (modo=ou)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products?ativo=false&estoqueMax=5&modo=ou"
+          }
+        },
+        {
+          "name": "GET Existência $exists (somenteComDescricao=true)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products?somenteComDescricao=true"
+          }
+        },
+        {
+          "name": "GET Sem Descrição $exists (somenteComDescricao=false)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products?somenteComDescricao=false"
+          }
+        },
+        {
+          "name": "GET Bloquear NoSQL Injection (?preco[$gt]=0 -> 400)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products?preco[$gt]=0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Relatórios (Aggregation Framework)",
+      "item": [
+        {
+          "name": "GET Estoque por Categoria",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/reports/stock-by-category"
+          }
+        }
+      ]
+    }
+  ]
+}
